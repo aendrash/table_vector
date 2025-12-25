@@ -1,0 +1,317 @@
+{
+  "A": {
+    "title": "Techniques YOU suggested (explicitly)",
+    "techniques": {
+      "A1": {
+        "name": "Whole-document character-wise embedding",
+        "method": {
+          "preprocessing": [
+            "Flatten entire JSON into raw text",
+            "Chunk by fixed character length"
+          ],
+          "embedding_strategy": "Single embedding model"
+        },
+        "purpose": [
+          "Absolute baseline",
+          "Tests raw semantic capability of embeddings"
+        ],
+        "risk": [
+          "Maximum structural damage",
+          "Tables completely broken"
+        ]
+      },
+      "A2": {
+        "name": "Page-wise embedding",
+        "method": {
+          "chunking": "One embedding per page",
+          "content": "Page text and tables together"
+        },
+        "purpose": [
+          "Page-level recall",
+          "Answering: 'Which page contains the answer?'"
+        ],
+        "risk": [
+          "No fine-grained retrieval",
+          "Tables and text contaminate each other"
+        ]
+      },
+      "A3": {
+        "name": "Split by page type",
+        "method": {
+          "table_heavy_pages": "Embedded page-wise",
+          "text_only_pages": "Embedded character-wise"
+        },
+        "purpose": [
+          "Preserve tables at page granularity",
+          "Better than naive page-wise approach"
+        ],
+        "risk": [
+          "Pages with mixed content",
+          "Tables still not atomic"
+        ]
+      },
+      "A4": {
+        "name": "Multiple embedding models",
+        "method": {
+          "strategy": "Apply multiple embedding models to the same chunks",
+          "comparison": "Compare retrieval quality across models"
+        },
+        "purpose": [
+          "Model sensitivity analysis",
+          "Domain understanding comparison"
+        ],
+        "risk": [
+          "Requires strict index separation"
+        ]
+      },
+      "A5": {
+        "name": "Multiple similarity-based retrievals",
+        "method": {
+          "similarity_metrics": [
+            "Cosine similarity",
+            "Other similarity strategies (optional)"
+          ]
+        },
+        "purpose": [
+          "Ranking behavior analysis",
+          "Recall vs precision tradeoff study"
+        ]
+      }
+    }
+  },
+  "B": {
+    "title": "Techniques I suggested (table-safe RAG)",
+    "techniques": {
+      "B1": {
+        "name": "Semantic-unit chunking",
+        "method": {
+          "units": [
+            "Sections",
+            "Paragraphs",
+            "Tables",
+            "Lists"
+          ],
+          "basis": "Meaning-based, not page-based"
+        },
+        "purpose": [
+          "Align chunks with semantic meaning",
+          "Avoid layout-driven artifacts"
+        ]
+      },
+      "B2": {
+        "name": "Atomic table embeddings",
+        "method": {
+          "embedding_content": [
+            "Table caption",
+            "Column headers",
+            "Short semantic description"
+          ],
+          "granularity": "One embedding per table"
+        },
+        "purpose": [
+          "Prevent table fragmentation",
+          "Preserve column relationships"
+        ]
+      },
+      "B3": {
+        "name": "Dual-index retrieval",
+        "method": {
+          "indexes": [
+            "Text index",
+            "Table index"
+          ]
+        },
+        "purpose": [
+          "Different retrieval logic for different data types"
+        ]
+      },
+      "B4": {
+        "name": "Relationship-aware expansion",
+        "method": {
+          "expansion_rules": [
+            "Table to referenced tables",
+            "Table to explanatory text",
+            "Text to related tables"
+          ]
+        },
+        "purpose": [
+          "Preserve cross-table semantics (e.g., Table 12 → Table 13)"
+        ]
+      },
+      "B5": {
+        "name": "Deterministic table explanation",
+        "method": {
+          "llm_constraints": [
+            "Do not infer table structure",
+            "Pass structured rows and columns explicitly"
+          ]
+        },
+        "purpose": [
+          "Prevent hallucinations",
+          "Ensure correct explanations"
+        ]
+      }
+    }
+  },
+  "C": {
+    "title": "Additional techniques worth adding",
+    "note": "Not optional for good R&D signal",
+    "techniques": {
+      "C1": {
+        "name": "Caption-only table embedding",
+        "method": {
+          "embedding_content": "Table captions only",
+          "retrieval": "Retrieve full table by ID"
+        },
+        "why_test": [
+          "Captions are often sufficient for retrieval",
+          "Very clean signal"
+        ],
+        "risk": [
+          "Misses tables with weak captions"
+        ]
+      },
+      "C2": {
+        "name": "Hybrid table embedding",
+        "method": {
+          "embedding_content": [
+            "Caption",
+            "Column headers"
+          ],
+          "excluded": "Table rows"
+        },
+        "why_test": [
+          "Best compromise between recall and noise",
+          "Often outperforms full table text"
+        ]
+      },
+      "C3": {
+        "name": "Table-row embedding",
+        "type": "Negative control",
+        "method": {
+          "embedding_granularity": "Each row independently"
+        },
+        "why_test": [
+          "Empirically demonstrate failure modes"
+        ],
+        "expected_outcome": [
+          "Broken column semantics",
+          "Incorrect answers"
+        ]
+      },
+      "C4": {
+        "name": "List-as-text vs list-as-structure",
+        "method": {
+          "variants": [
+            "Flatten list blocks into text",
+            "Grouped-list structured representation"
+          ]
+        },
+        "why_test": [
+          "ISO specs contain many enumerations",
+          "Lists are frequent query targets"
+        ]
+      },
+      "C5": {
+        "name": "Section-aware embedding",
+        "method": {
+          "prefix": "Section path (e.g., 'Section 8.2.3 → …')"
+        },
+        "why_test": [
+          "Improves precision for definition and reference queries"
+        ]
+      },
+      "C6": {
+        "name": "Query-type routing",
+        "type": "Manual (for R&D)",
+        "method": {
+          "query_types": [
+            "Definition",
+            "Parameter meaning",
+            "Table lookup",
+            "Procedure",
+            "Reference"
+          ],
+          "retrieval_modes": [
+            "Text-only",
+            "Table-only",
+            "Hybrid"
+          ]
+        },
+        "why_test": [
+          "Separates retrieval errors from reasoning errors"
+        ]
+      },
+      "C7": {
+        "name": "Late fusion retrieval",
+        "method": {
+          "retrieve_from": [
+            "Text index",
+            "Table index"
+          ],
+          "fusion": "Merge top-k results"
+        },
+        "why_test": [
+          "Improves recall without re-embedding"
+        ]
+      },
+      "C8": {
+        "name": "Re-ranking with cross-encoder",
+        "optional": true,
+        "method": {
+          "stage_1": "Embedding-based recall",
+          "stage_2": "Re-rank top-k with stronger model"
+        },
+        "why_test": [
+          "Determine if errors are due to ranking rather than retrieval"
+        ]
+      },
+      "C9": {
+        "name": "Evaluation by query archetypes",
+        "method": {
+          "archetypes": [
+            "What does X mean?",
+            "Which table defines X?",
+            "Explain column Y",
+            "How is byte value calculated?"
+          ]
+        },
+        "why_test": [
+          "Different techniques fail on different query types"
+        ]
+      }
+    }
+  },
+  "D": {
+    "title": "Fixed variables vs experimental variables",
+    "fixed_variables": {
+      "vector_db": "ChromaDB",
+      "source_data": "MinerU JSON",
+      "pages": "Same document subset"
+    },
+    "experimental_variables": [
+      "Chunking strategy",
+      "Embedding model",
+      "Embedding content",
+      "Similarity method",
+      "Retrieval fusion strategy",
+      "Context assembly"
+    ]
+  },
+  "E": {
+    "title": "Suggested R&D execution order",
+    "recommended_sequence": [
+      "A1",
+      "A2",
+      "A3 + C1",
+      "B2 + B3",
+      "B4",
+      "C6",
+      "C7 + C8"
+    ],
+    "evaluation_guidelines": [
+      "Record what improves",
+      "Record what breaks"
+    ]
+  }
+}
